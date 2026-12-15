@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Акт осмотра АПС и СОУЭ — ООО «ФКЦ»</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #f1f5f9);
+      --card: var(--tg-theme-secondary-bg-color, #ffffff);
+      --text: var(--tg-theme-text-color, #0f172a);
+      --hint: var(--tg-theme-hint-color, #64748b);
+      --accent: #1f4e78;
+      --accent-dark: #153654;
+      --border: #cbd5e1;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef9c3;
+      --warn-text: #854d0e;
+      --bad-bg: #fee2e2;
+      --bad-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 12px 12px 92px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #1f4e78 0%, #2b6cb0 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(31, 78, 120, 0.2);
+    }
+
+    .topbar-title { font-size: 17px; font-weight: 700; margin: 0 0 4px; }
+    .topbar-sub { font-size: 12px; opacity: 0.9; margin: 0; }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 12px 0 5px;
+    }
+
+    .field-label:first-child { margin-top: 0; }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+    }
+
+    .note-input { margin-top: 6px; }
+
+    .status-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .status-btn {
+      padding: 9px 8px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .status-btn.active[data-val="Исправно"] { background: var(--ok-bg); color: var(--ok-text); border-color: #86efac; }
+    .status-btn.active[data-val="Замечание"] { background: var(--warn-bg); color: var(--warn-text); border-color: #fde047; }
+    .status-btn.active[data-val="Неисправно"] { background: var(--bad-bg); color: var(--bad-text); border-color: #fca5a5; }
+    .status-btn.active[data-val="Не проверялось"] { background: #e2e8f0; color: #1e293b; border-color: #94a3b8; }
+
+    .defect-card {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      color: #0f172a;
+    }
+
+    .defect-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .defect-badge { font-size: 13px; font-weight: 700; color: var(--accent); }
+    .btn-del { background: #fee2e2; color: #b91c1c; border: none; border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .photo-preview { margin-top: 8px; max-width: 100%; max-height: 180px; border-radius: 8px; display: none; object-fit: cover; border: 1px solid #cbd5e1; }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #94a3b8;
+      border-radius: 11px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .footer-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 10px 12px;
+      background: rgba(241, 245, 249, 0.95);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid #cbd5e1;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .helper-text { font-size: 12px; color: var(--hint); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <p class="topbar-title">Первичный осмотр АПС и СОУЭ</p>
+    <p class="topbar-sub">ООО «ФаерКонсалтЦентр» • Формирование акта (.docx)</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Общие сведения</div>
+    <label class="field-label" for="object_name">Наименование объекта / Заказчика *</label>
+    <input type="text" id="object_name" placeholder="Например: ТЦ «Центральный»" />
+
+    <label class="field-label" for="address">Адрес объекта *</label>
+    <input type="text" id="address" placeholder="г. Владимир, ул. ..." />
+
+    <label class="field-label" for="engineer">Инженер (ФИО, должность) *</label>
+    <input type="text" id="engineer" placeholder="Иванов И.И., инженер по ПБ" />
+  </div>
+
+  <div class="card">
+    <div class="card-title">1. Автоматическая пожарная сигнализация (АПС)</div>
+
+    <label class="field-label">ППКП и линии связи / шлейфы</label>
+    <div class="status-group" data-field="aps_panel">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+    </div>
+    <input type="text" id="aps_panel_note" class="note-input" placeholder="Модель ППКП / примечание" />
+
+    <label class="field-label">Резервное питание и состояние АКБ</label>
+    <div class="status-group" data-field="aps_power">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+    </div>
+
+    <label class="field-label">Извещатели пожарные дымовые (ИПД)</label>
+    <div class="status-group" data-field="aps_smoke">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+    </div>
+    <input type="text" id="aps_smoke_note" class="note-input" placeholder="Кол-во / тип / замечания по дымовым" />
+
+    <label class="field-label">Извещатели пожарные тепловые (ИПТ)</label>
+    <div class="status-group" data-field="aps_heat">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+    </div>
+    <input type="text" id="aps_heat_note" class="note-input" placeholder="Кол-во / тип / замечания по тепловым" />
+
+    <label class="field-label">Извещатели ручные (ИПР) и прочие датчики</label>
+    <div class="status-group" data-field="aps_manual">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+    </div>
+    <input type="text" id="aps_manual_note" class="note-input" placeholder="ИПР, газовые/прочие / примечание" />
+
+    <label class="field-label">Запуск автоматики (дымоудаление, клапаны, лифты и т.д.)</label>
+    <div class="status-group" data-field="aps_automation">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+    </div>
+    <input type="text" id="aps_automation_note" class="note-input" placeholder="Есть ли запуск автоматики и какие узлы" />
+
+    <label class="field-label">Отключение систем при пожаре / тревоге</label>
+    <div class="status-group" data-field="aps_shutdown">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+    </div>
+    <input type="text" id="aps_shutdown_note" class="note-input" placeholder="Отключение вентиляции, кондиционеров, СКУД и т.д." />
+  </div>
+
+  <div class="card">
+    <div class="card-title">2. Система оповещения и эвакуации (СОУЭ)</div>
+
+    <label class="field-label">Тип СОУЭ, запуск и блок управления</label>
+    <div class="status-group" data-field="soue_type">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+    </div>
+    <input type="text" id="soue_type_note" class="note-input" placeholder="Тип СОУЭ (1–5) / блок управления" />
+
+    <label class="field-label">Оповещатели («Выход», звуковые, речевые) и линии</label>
+    <div class="status-group" data-field="soue_devices">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+    </div>
+
+    <label class="field-label">Слышимость, разборчивость и пути эвакуации</label>
+    <div class="status-group" data-field="soue_audibility">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+    </div>
+
+    <label class="field-label">Взаимодействие с автоматикой и отключение систем</label>
+    <div class="status-group" data-field="soue_automation">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+    </div>
+    <input type="text" id="soue_automation_note" class="note-input" placeholder="Запуск автоматики / отключение систем при СОУЭ" />
+  </div>
+
+  <div class="card">
+    <div class="card-title">3. Дефекты и фотофиксация</div>
+    <div id="defects_list"></div>
+    <button type="button" class="btn-secondary" onclick="addDefect()">+ Добавить дефект</button>
+    <div class="helper-text">Фото сжимаются автоматически перед отправкой. Рекомендуем до 3 фото за акт.</div>
+  </div>
+
+  <div class="footer-bar">
+    <button type="button" id="submit_btn" class="btn-primary" onclick="sendAct()">Сформировать акт (.docx)</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const statusValues = {
+      aps_panel: "Исправно",
+      aps_power: "Исправно",
+      aps_smoke: "Исправно",
+      aps_heat: "Исправно",
+      aps_manual: "Исправно",
+      aps_automation: "Исправно",
+      aps_shutdown: "Исправно",
+      soue_type: "Исправно",
+      soue_devices: "Исправно",
+      soue_audibility: "Исправно",
+      soue_automation: "Исправно"
+    };
+
+    document.querySelectorAll(".status-group").forEach((group) => {
+      const field = group.dataset.field;
+      group.querySelectorAll(".status-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          group.querySelectorAll(".status-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          statusValues[field] = btn.dataset.val;
+        });
+      });
+    });
+
+    function showAlert(msg) {
+      if (tg && tg.showAlert) tg.showAlert(msg);
+      else alert(msg);
+    }
+
+    function renumberDefects() {
+      document.querySelectorAll(".defect-card").forEach((card, i) => {
+        card.querySelector(".defect-badge").textContent = `Дефект №${i + 1}`;
+      });
+    }
+
+    function addDefect() {
+      const container = document.getElementById("defects_list");
+      const num = container.children.length + 1;
+      const card = document.createElement("div");
+      card.className = "defect-card";
+      card.innerHTML = `
+        <div class="defect-top">
+          <span class="defect-badge">Дефект №${num}</span>
+          <button type="button" class="btn-del" onclick="this.closest('.defect-card').remove(); renumberDefects();">Удалить</button>
+        </div>
+        <textarea class="defect-desc" rows="2" placeholder="Система, помещение/зона, описание неисправности"></textarea>
+        <label class="field-label">Фото дефекта</label>
+        <input type="file" accept="image/*" capture="environment" class="defect-file" />
+        <img class="photo-preview" alt="Предпросмотр фото" />
+      `;
+      const fileInput = card.querySelector(".defect-file");
+      const previewImg = card.querySelector(".photo-preview");
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+        if (!file) { previewImg.style.display = "none"; previewImg.src = ""; return; }
+        const reader = new FileReader();
+        reader.onload = (e) => { previewImg.src = e.target.result; previewImg.style.display = "block"; };
+        reader.readAsDataURL(file);
+      });
+      container.appendChild(card);
+    }
+
+    function compressPhoto(file, maxWidth = 850, quality = 0.6) {
+      return new Promise((resolve) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality).split(",")[1] || null);
+          };
+          img.onerror = () => resolve(null);
+          img.src = e.target.result;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function joinStatusNote(fieldKey, noteId) {
+      const val = statusValues[fieldKey];
+      const note = document.getElementById(noteId).value.trim();
+      return note ? `${val} (${note})` : val;
+    }
+
+    async function sendAct() {
+      const objectName = document.getElementById("object_name").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const engineer = document.getElementById("engineer").value.trim();
+
+      if (!objectName || !address || !engineer) {
+        showAlert("Заполните наименование объекта, адрес и ФИО инженера.");
+        return;
+      }
+
+      const btn = document.getElementById("submit_btn");
+      btn.disabled = true;
+      btn.textContent = "Формирование...";
+
+      try {
+        const defectCards = Array.from(document.querySelectorAll(".defect-card"));
+        const defects = [];
+        for (const card of defectCards) {
+          const text = card.querySelector(".defect-desc").value.trim();
+          const file = card.querySelector(".defect-file").files[0];
+          const photoB64 = await compressPhoto(file);
+          if (text || photoB64) {
+            defects.push({ num: defects.length + 1, text: text || "Без текстового описания", photo_b64: photoB64 });
+          }
+        }
+
+        const payload = {
+          object_name: objectName,
+          address: address,
+          engineer: engineer,
+          aps_panel: joinStatusNote("aps_panel", "aps_panel_note"),
+          aps_power: statusValues.aps_power,
+          aps_smoke: joinStatusNote("aps_smoke", "aps_smoke_note"),
+          aps_heat: joinStatusNote("aps_heat", "aps_heat_note"),
+          aps_manual: joinStatusNote("aps_manual", "aps_manual_note"),
+          aps_automation: joinStatusNote("aps_automation", "aps_automation_note"),
+          aps_shutdown: joinStatusNote("aps_shutdown", "aps_shutdown_note"),
+          soue_type: joinStatusNote("soue_type", "soue_type_note"),
+          soue_devices: statusValues.soue_devices,
+          soue_audibility: statusValues.soue_audibility,
+          soue_automation: joinStatusNote("soue_automation", "soue_automation_note"),
+          defects: defects
+        };
+
+        const jsonStr = JSON.stringify(payload);
+        if (jsonStr.length > 58000) {
+          showAlert("Слишком большой объем данных из-за фото. Удалите часть фото или отправьте меньше снимков.");
+          btn.disabled = false;
+          btn.textContent = "Сформировать акт (.docx)";
+          return;
+        }
+
+        if (!tg || !tg.sendData) {
+          showAlert("Откройте форму внутри Telegram, чтобы отправить акт боту.");
+          btn.disabled = false;
+          btn.textContent = "Сформировать акт (.docx)";
+          return;
+        }
+
+        tg.sendData(jsonStr);
+      } catch (err) {
+        showAlert("Ошибка при подготовке акта: " + err.message);
+        btn.disabled = false;
+        btn.textContent = "Сформировать акт (.docx)";
+      }
+    }
+  </script>
+</body>
+</html>
