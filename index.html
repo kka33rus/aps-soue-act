@@ -69,7 +69,7 @@
 
     .field-label:first-child { margin-top: 0; }
 
-    input[type="text"], textarea {
+    input[type="text"], select, textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
@@ -81,6 +81,60 @@
     }
 
     .note-input { margin-top: 6px; }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .chip-btn {
+      padding: 6px 10px;
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .item-card {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 11px;
+      margin-top: 10px;
+      color: #0f172a;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .item-badge { font-size: 13px; font-weight: 700; color: var(--accent); }
+
+    .btn-del {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .row-2col {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
 
     .status-group {
       display: grid;
@@ -101,23 +155,15 @@
       text-align: center;
     }
 
+    .status-btn.span-2 {
+      grid-column: span 2;
+    }
+
     .status-btn.active[data-val="Исправно"] { background: var(--ok-bg); color: var(--ok-text); border-color: #86efac; }
     .status-btn.active[data-val="Замечание"] { background: var(--warn-bg); color: var(--warn-text); border-color: #fde047; }
     .status-btn.active[data-val="Неисправно"] { background: var(--bad-bg); color: var(--bad-text); border-color: #fca5a5; }
     .status-btn.active[data-val="Не проверялось"] { background: #e2e8f0; color: #1e293b; border-color: #94a3b8; }
-
-    .defect-card {
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-      color: #0f172a;
-    }
-
-    .defect-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .defect-badge { font-size: 13px; font-weight: 700; color: var(--accent); }
-    .btn-del { background: #fee2e2; color: #b91c1c; border: none; border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .status-btn.active[data-val="Отсутствует"] { background: #cbd5e1; color: #0f172a; border-color: #64748b; }
 
     .btn-secondary {
       width: 100%;
@@ -177,7 +223,22 @@
   </div>
 
   <div class="card">
-    <div class="card-title">1. Автоматическая пожарная сигнализация (АПС)</div>
+    <div class="card-title">1. Чек-лист оборудования и моделей</div>
+    <div class="preset-chips">
+      <button type="button" class="chip-btn" onclick="addEquipment('ППКП / Пульт')">+ ППКП</button>
+      <button type="button" class="chip-btn" onclick="addEquipment('РИП / АКБ')">+ РИП / АКБ</button>
+      <button type="button" class="chip-btn" onclick="addEquipment('ИПД (Дымовой)')">+ Дымовой (ИПД)</button>
+      <button type="button" class="chip-btn" onclick="addEquipment('ИПТ (Тепловой)')">+ Тепловой (ИПТ)</button>
+      <button type="button" class="chip-btn" onclick="addEquipment('ИПР (Ручной)')">+ Ручной (ИПР)</button>
+      <button type="button" class="chip-btn" onclick="addEquipment('Оповещатель СОУЭ')">+ Оповещатель</button>
+      <button type="button" class="chip-btn" onclick="addEquipment('Блок автоматики / реле')">+ Автоматика</button>
+    </div>
+    <div id="equipment_list"></div>
+    <button type="button" class="btn-secondary" onclick="addEquipment('Другое оборудование')">+ Добавить позицию оборудования</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">2. Проверка АПС</div>
 
     <label class="field-label">ППКП и линии связи / шлейфы</label>
     <div class="status-group" data-field="aps_panel">
@@ -185,8 +246,9 @@
       <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
       <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
       <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+      <button type="button" class="status-btn span-2" data-val="Отсутствует">Отсутствует</button>
     </div>
-    <input type="text" id="aps_panel_note" class="note-input" placeholder="Модель ППКП / примечание" />
+    <input type="text" id="aps_panel_note" class="note-input" placeholder="Примечание по ППКП и шлейфам" />
 
     <label class="field-label">Резервное питание и состояние АКБ</label>
     <div class="status-group" data-field="aps_power">
@@ -194,6 +256,7 @@
       <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
       <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
       <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+      <button type="button" class="status-btn span-2" data-val="Отсутствует">Отсутствует</button>
     </div>
 
     <label class="field-label">Извещатели пожарные дымовые (ИПД)</label>
@@ -202,8 +265,9 @@
       <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
       <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
       <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+      <button type="button" class="status-btn span-2" data-val="Отсутствует">Отсутствует</button>
     </div>
-    <input type="text" id="aps_smoke_note" class="note-input" placeholder="Кол-во / тип / замечания по дымовым" />
+    <input type="text" id="aps_smoke_note" class="note-input" placeholder="Замечания по дымовым извещателям" />
 
     <label class="field-label">Извещатели пожарные тепловые (ИПТ)</label>
     <div class="status-group" data-field="aps_heat">
@@ -211,8 +275,9 @@
       <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
       <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
       <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+      <button type="button" class="status-btn span-2" data-val="Отсутствует">Отсутствует</button>
     </div>
-    <input type="text" id="aps_heat_note" class="note-input" placeholder="Кол-во / тип / замечания по тепловым" />
+    <input type="text" id="aps_heat_note" class="note-input" placeholder="Замечания по тепловым извещателям" />
 
     <label class="field-label">Извещатели ручные (ИПР) и прочие датчики</label>
     <div class="status-group" data-field="aps_manual">
@@ -220,30 +285,87 @@
       <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
       <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
       <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+      <button type="button" class="status-btn span-2" data-val="Отсутствует">Отсутствует</button>
     </div>
-    <input type="text" id="aps_manual_note" class="note-input" placeholder="ИПР, газовые/прочие / примечание" />
-
-    <label class="field-label">Запуск автоматики (дымоудаление, клапаны, лифты и т.д.)</label>
-    <div class="status-group" data-field="aps_automation">
-      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
-      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
-      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
-      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
-    </div>
-    <input type="text" id="aps_automation_note" class="note-input" placeholder="Есть ли запуск автоматики и какие узлы" />
-
-    <label class="field-label">Отключение систем при пожаре / тревоге</label>
-    <div class="status-group" data-field="aps_shutdown">
-      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
-      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
-      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
-      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
-    </div>
-    <input type="text" id="aps_shutdown_note" class="note-input" placeholder="Отключение вентиляции, кондиционеров, СКУД и т.д." />
+    <input type="text" id="aps_manual_note" class="note-input" placeholder="Замечания по ИПР / прочим датчикам" />
   </div>
 
   <div class="card">
-    <div class="card-title">2. Система оповещения и эвакуации (СОУЭ)</div>
+    <div class="card-title">3. Запуск автоматики и отключение систем (по отдельности)</div>
+
+    <label class="field-label">Дымоудаление и подпор воздуха (ДУ / ПД)</label>
+    <div class="status-group" data-field="auto_smoke_exhaust">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+      <button type="button" class="status-btn span-2" data-val="Отсутствует">Отсутствует</button>
+    </div>
+    <input type="text" id="auto_smoke_exhaust_note" class="note-input" placeholder="Что именно работает / не работает по ДУ" />
+
+    <label class="field-label">Клапаны противопожарные / дымоудаления (ОЗК / КД)</label>
+    <div class="status-group" data-field="auto_valves">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+      <button type="button" class="status-btn span-2" data-val="Отсутствует">Отсутствует</button>
+    </div>
+    <input type="text" id="auto_valves_note" class="note-input" placeholder="Уточнение по клапанам и приводам" />
+
+    <label class="field-label">Лифты (опускание на основной этаж при пожаре)</label>
+    <div class="status-group" data-field="auto_elevators">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+      <button type="button" class="status-btn span-2" data-val="Отсутствует">Отсутствует</button>
+    </div>
+    <input type="text" id="auto_elevators_note" class="note-input" placeholder="Примечание по работе лифтов" />
+
+    <label class="field-label">Запуск АУПТ / пожарных насосов / ВПВ</label>
+    <div class="status-group" data-field="auto_firefighting">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+      <button type="button" class="status-btn span-2" data-val="Отсутствует">Отсутствует</button>
+    </div>
+    <input type="text" id="auto_firefighting_note" class="note-input" placeholder="Примечание по пожаротушению / насосам" />
+
+    <label class="field-label">Отключение общеобменной вентиляции и кондиционеров</label>
+    <div class="status-group" data-field="shut_ventilation">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+      <button type="button" class="status-btn span-2" data-val="Отсутствует">Отсутствует</button>
+    </div>
+    <input type="text" id="shut_ventilation_note" class="note-input" placeholder="Примечание по отключению вентиляции" />
+
+    <label class="field-label">Разблокировка СКУД и эвакуационных выходов</label>
+    <div class="status-group" data-field="shut_skud">
+      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+      <button type="button" class="status-btn span-2" data-val="Отсутствует">Отсутствует</button>
+    </div>
+    <input type="text" id="shut_skud_note" class="note-input" placeholder="Турникеты, магнитные замки, двери" />
+
+    <label class="field-label">Прочие системы и блокировки</label>
+    <div class="status-group" data-field="auto_other">
+      <button type="button" class="status-btn" data-val="Исправно">Исправно</button>
+      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
+      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
+      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+      <button type="button" class="status-btn span-2 active" data-val="Отсутствует">Отсутствует</button>
+    </div>
+    <input type="text" id="auto_other_note" class="note-input" placeholder="Шторы, ворота, технологическое отключение и т.д." />
+  </div>
+
+  <div class="card">
+    <div class="card-title">4. Проверка СОУЭ</div>
 
     <label class="field-label">Тип СОУЭ, запуск и блок управления</label>
     <div class="status-group" data-field="soue_type">
@@ -251,6 +373,7 @@
       <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
       <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
       <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+      <button type="button" class="status-btn span-2" data-val="Отсутствует">Отсутствует</button>
     </div>
     <input type="text" id="soue_type_note" class="note-input" placeholder="Тип СОУЭ (1–5) / блок управления" />
 
@@ -260,6 +383,7 @@
       <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
       <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
       <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+      <button type="button" class="status-btn span-2" data-val="Отсутствует">Отсутствует</button>
     </div>
 
     <label class="field-label">Слышимость, разборчивость и пути эвакуации</label>
@@ -268,23 +392,15 @@
       <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
       <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
       <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
+      <button type="button" class="status-btn span-2" data-val="Отсутствует">Отсутствует</button>
     </div>
-
-    <label class="field-label">Взаимодействие с автоматикой и отключение систем</label>
-    <div class="status-group" data-field="soue_automation">
-      <button type="button" class="status-btn active" data-val="Исправно">Исправно</button>
-      <button type="button" class="status-btn" data-val="Замечание">Замечание</button>
-      <button type="button" class="status-btn" data-val="Неисправно">Неисправно</button>
-      <button type="button" class="status-btn" data-val="Не проверялось">Не проверялось</button>
-    </div>
-    <input type="text" id="soue_automation_note" class="note-input" placeholder="Запуск автоматики / отключение систем при СОУЭ" />
   </div>
 
   <div class="card">
-    <div class="card-title">3. Выявленные дефекты</div>
+    <div class="card-title">5. Выявленные дефекты</div>
     <div id="defects_list"></div>
     <button type="button" class="btn-secondary" onclick="addDefect()">+ Добавить дефект</button>
-    <div class="helper-text">Фотографии по каждому добавленному дефекту бот запросит сразу в чате после отправки формы.</div>
+    <div class="helper-text">Фото по каждому добавленному дефекту бот запросит в чате сразу после отправки формы.</div>
   </div>
 
   <div class="footer-bar">
@@ -301,12 +417,16 @@
       aps_smoke: "Исправно",
       aps_heat: "Исправно",
       aps_manual: "Исправно",
-      aps_automation: "Исправно",
-      aps_shutdown: "Исправно",
+      auto_smoke_exhaust: "Исправно",
+      auto_valves: "Исправно",
+      auto_elevators: "Исправно",
+      auto_firefighting: "Исправно",
+      shut_ventilation: "Исправно",
+      shut_skud: "Исправно",
+      auto_other: "Отсутствует",
       soue_type: "Исправно",
       soue_devices: "Исправно",
-      soue_audibility: "Исправно",
-      soue_automation: "Исправно"
+      soue_audibility: "Исправно"
     };
 
     document.querySelectorAll(".status-group").forEach((group) => {
@@ -325,21 +445,50 @@
       else alert(msg);
     }
 
-    function renumberDefects() {
-      document.querySelectorAll(".defect-card").forEach((card, i) => {
-        card.querySelector(".defect-badge").textContent = `Дефект №${i + 1}`;
+    function renumberList(selector, prefix) {
+      document.querySelectorAll(selector).forEach((card, i) => {
+        card.querySelector(".item-badge").textContent = `${prefix} №${i + 1}`;
       });
+    }
+
+    function addEquipment(defaultCategory = "ППКП / Пульт") {
+      const container = document.getElementById("equipment_list");
+      const num = container.children.length + 1;
+      const card = document.createElement("div");
+      card.className = "item-card eq-card";
+      card.innerHTML = `
+        <div class="item-top">
+          <span class="item-badge">Позиция №${num}</span>
+          <button type="button" class="btn-del" onclick="this.closest('.eq-card').remove(); renumberList('.eq-card', 'Позиция');">Удалить</button>
+        </div>
+        <select class="eq-cat">
+          <option ${defaultCategory === 'ППКП / Пульт' ? 'selected' : ''}>ППКП / Пульт</option>
+          <option ${defaultCategory === 'РИП / АКБ' ? 'selected' : ''}>РИП / АКБ</option>
+          <option ${defaultCategory === 'ИПД (Дымовой)' ? 'selected' : ''}>ИПД (Дымовой)</option>
+          <option ${defaultCategory === 'ИПТ (Тепловой)' ? 'selected' : ''}>ИПТ (Тепловой)</option>
+          <option ${defaultCategory === 'ИПР (Ручной)' ? 'selected' : ''}>ИПР (Ручной)</option>
+          <option ${defaultCategory === 'Оповещатель СОУЭ' ? 'selected' : ''}>Оповещатель СОУЭ</option>
+          <option ${defaultCategory === 'Блок автоматики / реле' ? 'selected' : ''}>Блок автоматики / реле</option>
+          <option ${defaultCategory === 'Другое оборудование' ? 'selected' : ''}>Другое оборудование</option>
+        </select>
+        <div class="row-2col">
+          <input type="text" class="eq-model" placeholder="Модель (напр. С2000М, ДИП-141)" />
+          <input type="text" class="eq-qty" placeholder="Кол-во" value="1 шт." />
+        </div>
+        <input type="text" class="eq-note note-input" placeholder="Место установки / адрес / примечание" />
+      `;
+      container.appendChild(card);
     }
 
     function addDefect() {
       const container = document.getElementById("defects_list");
       const num = container.children.length + 1;
       const card = document.createElement("div");
-      card.className = "defect-card";
+      card.className = "item-card def-card";
       card.innerHTML = `
-        <div class="defect-top">
-          <span class="defect-badge">Дефект №${num}</span>
-          <button type="button" class="btn-del" onclick="this.closest('.defect-card').remove(); renumberDefects();">Удалить</button>
+        <div class="item-top">
+          <span class="item-badge">Дефект №${num}</span>
+          <button type="button" class="btn-del" onclick="this.closest('.def-card').remove(); renumberList('.def-card', 'Дефект');">Удалить</button>
         </div>
         <textarea class="defect-desc" rows="2" placeholder="Система, помещение/зона, описание неисправности"></textarea>
       `;
@@ -362,7 +511,25 @@
         return;
       }
 
-      const defectCards = Array.from(document.querySelectorAll(".defect-card"));
+      const eqCards = Array.from(document.querySelectorAll(".eq-card"));
+      const equipment = [];
+      for (const card of eqCards) {
+        const category = card.querySelector(".eq-cat").value;
+        const model = card.querySelector(".eq-model").value.trim();
+        const qty = card.querySelector(".eq-qty").value.trim();
+        const note = card.querySelector(".eq-note").value.trim();
+        if (model || note) {
+          equipment.push({
+            num: equipment.length + 1,
+            category: category,
+            model: model || "—",
+            qty: qty || "—",
+            note: note || "—"
+          });
+        }
+      }
+
+      const defectCards = Array.from(document.querySelectorAll(".def-card"));
       const defects = [];
       for (const card of defectCards) {
         const text = card.querySelector(".defect-desc").value.trim();
@@ -375,24 +542,29 @@
         object_name: objectName,
         address: address,
         engineer: engineer,
+        equipment: equipment,
         aps_panel: joinStatusNote("aps_panel", "aps_panel_note"),
         aps_power: statusValues.aps_power,
         aps_smoke: joinStatusNote("aps_smoke", "aps_smoke_note"),
         aps_heat: joinStatusNote("aps_heat", "aps_heat_note"),
         aps_manual: joinStatusNote("aps_manual", "aps_manual_note"),
-        aps_automation: joinStatusNote("aps_automation", "aps_automation_note"),
-        aps_shutdown: joinStatusNote("aps_shutdown", "aps_shutdown_note"),
+        auto_smoke_exhaust: joinStatusNote("auto_smoke_exhaust", "auto_smoke_exhaust_note"),
+        auto_valves: joinStatusNote("auto_valves", "auto_valves_note"),
+        auto_elevators: joinStatusNote("auto_elevators", "auto_elevators_note"),
+        auto_firefighting: joinStatusNote("auto_firefighting", "auto_firefighting_note"),
+        shut_ventilation: joinStatusNote("shut_ventilation", "shut_ventilation_note"),
+        shut_skud: joinStatusNote("shut_skud", "shut_skud_note"),
+        auto_other: joinStatusNote("auto_other", "auto_other_note"),
         soue_type: joinStatusNote("soue_type", "soue_type_note"),
         soue_devices: statusValues.soue_devices,
         soue_audibility: statusValues.soue_audibility,
-        soue_automation: joinStatusNote("soue_automation", "soue_automation_note"),
         defects: defects
       };
 
       const jsonStr = JSON.stringify(payload);
       const byteLen = new TextEncoder().encode(jsonStr).length;
-      if (byteLen > 3900) {
-        showAlert("Слишком длинный текст в полях формы. Сократите описания замечаний.");
+      if (byteLen > 3950) {
+        showAlert("Слишком длинный текст в форме (лимит Telegram 4 КБ). Сократите примечания.");
         return;
       }
 
