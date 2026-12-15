@@ -118,7 +118,6 @@
     .defect-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .defect-badge { font-size: 13px; font-weight: 700; color: var(--accent); }
     .btn-del { background: #fee2e2; color: #b91c1c; border: none; border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .photo-preview { margin-top: 8px; max-width: 100%; max-height: 180px; border-radius: 8px; display: none; object-fit: cover; border: 1px solid #cbd5e1; }
 
     .btn-secondary {
       width: 100%;
@@ -282,14 +281,14 @@
   </div>
 
   <div class="card">
-    <div class="card-title">3. Дефекты и фотофиксация</div>
+    <div class="card-title">3. Выявленные дефекты</div>
     <div id="defects_list"></div>
     <button type="button" class="btn-secondary" onclick="addDefect()">+ Добавить дефект</button>
-    <div class="helper-text">Фото сжимаются автоматически перед отправкой. Рекомендуем до 3 фото за акт.</div>
+    <div class="helper-text">Фотографии по каждому добавленному дефекту бот запросит сразу в чате после отправки формы.</div>
   </div>
 
   <div class="footer-bar">
-    <button type="button" id="submit_btn" class="btn-primary" onclick="sendAct()">Сформировать акт (.docx)</button>
+    <button type="button" id="submit_btn" class="btn-primary" onclick="sendAct()">Передать данные боту</button>
   </div>
 
   <script>
@@ -343,42 +342,8 @@
           <button type="button" class="btn-del" onclick="this.closest('.defect-card').remove(); renumberDefects();">Удалить</button>
         </div>
         <textarea class="defect-desc" rows="2" placeholder="Система, помещение/зона, описание неисправности"></textarea>
-        <label class="field-label">Фото дефекта</label>
-        <input type="file" accept="image/*" capture="environment" class="defect-file" />
-        <img class="photo-preview" alt="Предпросмотр фото" />
       `;
-      const fileInput = card.querySelector(".defect-file");
-      const previewImg = card.querySelector(".photo-preview");
-      fileInput.addEventListener("change", () => {
-        const file = fileInput.files[0];
-        if (!file) { previewImg.style.display = "none"; previewImg.src = ""; return; }
-        const reader = new FileReader();
-        reader.onload = (e) => { previewImg.src = e.target.result; previewImg.style.display = "block"; };
-        reader.readAsDataURL(file);
-      });
       container.appendChild(card);
-    }
-
-    function compressPhoto(file, maxWidth = 850, quality = 0.6) {
-      return new Promise((resolve) => {
-        if (!file) return resolve(null);
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width, h = img.height;
-            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
-            const canvas = document.createElement("canvas");
-            canvas.width = w; canvas.height = h;
-            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", quality).split(",")[1] || null);
-          };
-          img.onerror = () => resolve(null);
-          img.src = e.target.result;
-        };
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(file);
-      });
     }
 
     function joinStatusNote(fieldKey, noteId) {
@@ -387,7 +352,7 @@
       return note ? `${val} (${note})` : val;
     }
 
-    async function sendAct() {
+    function sendAct() {
       const objectName = document.getElementById("object_name").value.trim();
       const address = document.getElementById("address").value.trim();
       const engineer = document.getElementById("engineer").value.trim();
@@ -397,61 +362,49 @@
         return;
       }
 
+      const defectCards = Array.from(document.querySelectorAll(".defect-card"));
+      const defects = [];
+      for (const card of defectCards) {
+        const text = card.querySelector(".defect-desc").value.trim();
+        if (text) {
+          defects.push({ num: defects.length + 1, text: text });
+        }
+      }
+
+      const payload = {
+        object_name: objectName,
+        address: address,
+        engineer: engineer,
+        aps_panel: joinStatusNote("aps_panel", "aps_panel_note"),
+        aps_power: statusValues.aps_power,
+        aps_smoke: joinStatusNote("aps_smoke", "aps_smoke_note"),
+        aps_heat: joinStatusNote("aps_heat", "aps_heat_note"),
+        aps_manual: joinStatusNote("aps_manual", "aps_manual_note"),
+        aps_automation: joinStatusNote("aps_automation", "aps_automation_note"),
+        aps_shutdown: joinStatusNote("aps_shutdown", "aps_shutdown_note"),
+        soue_type: joinStatusNote("soue_type", "soue_type_note"),
+        soue_devices: statusValues.soue_devices,
+        soue_audibility: statusValues.soue_audibility,
+        soue_automation: joinStatusNote("soue_automation", "soue_automation_note"),
+        defects: defects
+      };
+
+      const jsonStr = JSON.stringify(payload);
+      const byteLen = new TextEncoder().encode(jsonStr).length;
+      if (byteLen > 3900) {
+        showAlert("Слишком длинный текст в полях формы. Сократите описания замечаний.");
+        return;
+      }
+
+      if (!tg || !tg.sendData) {
+        showAlert("Откройте форму внутри Telegram через кнопку в чате бота.");
+        return;
+      }
+
       const btn = document.getElementById("submit_btn");
       btn.disabled = true;
-      btn.textContent = "Формирование...";
-
-      try {
-        const defectCards = Array.from(document.querySelectorAll(".defect-card"));
-        const defects = [];
-        for (const card of defectCards) {
-          const text = card.querySelector(".defect-desc").value.trim();
-          const file = card.querySelector(".defect-file").files[0];
-          const photoB64 = await compressPhoto(file);
-          if (text || photoB64) {
-            defects.push({ num: defects.length + 1, text: text || "Без текстового описания", photo_b64: photoB64 });
-          }
-        }
-
-        const payload = {
-          object_name: objectName,
-          address: address,
-          engineer: engineer,
-          aps_panel: joinStatusNote("aps_panel", "aps_panel_note"),
-          aps_power: statusValues.aps_power,
-          aps_smoke: joinStatusNote("aps_smoke", "aps_smoke_note"),
-          aps_heat: joinStatusNote("aps_heat", "aps_heat_note"),
-          aps_manual: joinStatusNote("aps_manual", "aps_manual_note"),
-          aps_automation: joinStatusNote("aps_automation", "aps_automation_note"),
-          aps_shutdown: joinStatusNote("aps_shutdown", "aps_shutdown_note"),
-          soue_type: joinStatusNote("soue_type", "soue_type_note"),
-          soue_devices: statusValues.soue_devices,
-          soue_audibility: statusValues.soue_audibility,
-          soue_automation: joinStatusNote("soue_automation", "soue_automation_note"),
-          defects: defects
-        };
-
-        const jsonStr = JSON.stringify(payload);
-        if (jsonStr.length > 58000) {
-          showAlert("Слишком большой объем данных из-за фото. Удалите часть фото или отправьте меньше снимков.");
-          btn.disabled = false;
-          btn.textContent = "Сформировать акт (.docx)";
-          return;
-        }
-
-        if (!tg || !tg.sendData) {
-          showAlert("Откройте форму внутри Telegram, чтобы отправить акт боту.");
-          btn.disabled = false;
-          btn.textContent = "Сформировать акт (.docx)";
-          return;
-        }
-
-        tg.sendData(jsonStr);
-      } catch (err) {
-        showAlert("Ошибка при подготовке акта: " + err.message);
-        btn.disabled = false;
-        btn.textContent = "Сформировать акт (.docx)";
-      }
+      btn.textContent = "Отправка...";
+      tg.sendData(jsonStr);
     }
   </script>
 </body>
